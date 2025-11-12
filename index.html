@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix Clone</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #141414;
+            color: #fff;
+            line-height: 1.4;
+        }
+        
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        button {
+            cursor: pointer;
+            border: none;
+        }
+        
+        /* Header Styles with Flexbox */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            transition: background-color 0.3s;
+        }
+        
+        .header.scrolled {
+            background-color: #141414;
+        }
+        
+        .logo {
+            color: #e50914;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-grow: 1;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .nav-link {
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+        
+        .nav-link:hover {
+            color: #b3b3b3;
+        }
+        
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 7px 17px;
+            border-radius: 3px;
+            font-weight: 400;
+            font-size: 16px;
+        }
+        
+        .btn-primary {
+            background-color: #e50914;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background-color: transparent;
+            color: white;
+            border: 1px solid #888;
+        }
+        
+        /* Hero Section with Flexbox */
+        .hero {
+            height: 100vh;
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), 
+                        url('https://assets.nflxext.com/ffe/siteui/vlv3/5e16100c-5581-41b4-8b21-901ac1b6aa6f/85b4f5c4-7aea-4d16-a7a9-20a5c7b0dc22/IN-en-20240205-popsignuptwoweeks-perspective_alpha_website_large.jpg');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 20px;
+        }
+        
+        .hero-content {
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .hero-title {
+            font-size: 3.125rem;
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.625rem;
+            margin-bottom: 20px;
+            font-weight: 400;
+        }
+        
+        .hero-text {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+        
+        /* Content Sections with Flexbox */
+        .content-section {
+            padding: 50px;
+        }
+        
+        .section-title {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        
+        .row {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding: 10px 0;
+            scrollbar-width: none;
+        }
+        
+        .row::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .item {
+            flex: 0 0 auto;
+            width: 220px;
+            border-radius: 4px;
+            overflow: hidden;
+            transition: transform 0.3s;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .item:hover {
+            transform: scale(1.1);
+            z-index: 10;
+        }
+        
+        .item img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        .item-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 15px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .item:hover .item-overlay {
+            opacity: 1;
+        }
+        
+        .item-title {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        
+        .item-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .item-actions button {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .item-actions button:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+        
+        /* Modal Styles with Flexbox */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: rgba(0, 0, 0, 0.9);
+            padding: 40px;
+            border-radius: 5px;
+            width: 450px;
+            max-width: 90%;
+        }
+        
+        .modal-header {
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 15px;
+            background-color: #333;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            font-size: 16px;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            background-color: #454545;
+        }
+        
+        .modal-footer {
+            margin-top: 30px;
+            text-align: center;
+        }
+        
+        .modal-link {
+            color: #b3b3b3;
+            margin-top: 10px;
+            display: block;
+        }
+        
+        .modal-link:hover {
+            text-decoration: underline;
+        }
+        
+        /* Media Player with Flexbox */
+        .media-player {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 1001;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        
+        .player-content {
+            width: 80%;
+            max-width: 1000px;
+            text-align: center;
+        }
+        
+        .player-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        
+        .player-gif {
+            max-width: 100%;
+            max-height: 70vh;
+            border-radius: 5px;
+        }
+        
+        .player-controls {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 30px;
+            background: none;
+            color: white;
+            cursor: pointer;
+        }
+        
+        /* Footer */
+        .footer {
+            padding: 50px;
+            color: #757575;
+            text-align: center;
+        }
+        
+        /* User Profile */
+        .user-profile {
+            display: none;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .profile-img {
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header {
+                padding: 15px 20px;
+                flex-wrap: wrap;
+            }
+            
+            .nav-container {
+                order: 3;
+                width: 100%;
+                margin-top: 15px;
+            }
+            
+            .nav-links {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            
+            .hero-title {
+                font-size: 2rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .content-section {
+                padding: 30px 20px;
+            }
+            
+            .item {
+                width: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">NETFLIX</div>
+        <div class="nav-container">
+            <nav class="nav-links">
+                <a href="#" class="nav-link">Home</a>
+                <a href="#" class="nav-link">TV Shows</a>
+                <a href="#" class="nav-link">Movies</a>
+                <a href="#" class="nav-link">New & Popular</a>
+                <a href="#" class="nav-link" id="myListLink">My List</a>
+                <a href="#" class="nav-link">Kids</a>
+            </nav>
+        </div>
+        <div class="auth-buttons" id="authButtons">
+            <button class="btn btn-secondary" id="loginBtn">Sign In</button>
+            <button class="btn btn-primary" id="signupBtn">Sign Up</button>
+        </div>
+        <div class="user-profile" id="userProfile">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/0/0b/Netflix-avatar.png" alt="Profile" class="profile-img">
+            <span id="userName">User</span>
+            <button class="btn btn-secondary" id="logoutBtn">Sign Out</button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">Unlimited movies, TV shows, and more.</h1>
+            <p class="hero-subtitle">Watch anywhere. Cancel anytime.</p>
+            <p class="hero-text">Ready to watch? Enter your email to create or restart your membership.</p>
+        </div>
+    </section>
+
+    <!-- Content Sections -->
+    <section class="content-section">
+        <h2 class="section-title">Trending Now</h2>
+        <div class="row" id="trendingRow">
+            <!-- Trending items will be added by JavaScript -->
+        </div>
+    </section>
+
+    <section class="content-section">
+        <h2 class="section-title">Popular on Netflix</h2>
+        <div class="row" id="popularRow">
+            <!-- Popular items will be added by JavaScript -->
+        </div>
+    </section>
+
+    <section class="content-section">
+        <h2 class="section-title">TV Shows</h2>
+        <div class="row" id="tvRow">
+            <!-- TV items will be added by JavaScript -->
+        </div>
+    </section>
+
+    <section class="content-section">
+        <h2 class="section-title">My List</h2>
+        <div class="row" id="myListRow">
+            <!-- My List items will be added by JavaScript -->
+        </div>
+    </section>
+
+    <section class="content-section">
+        <h2 class="section-title">Kids</h2>
+        <div class="row" id="kidsRow">
+            <!-- Kids items will be added by JavaScript -->
+        </div>
+    </section>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <button class="close-btn" id="closeLogin">&times;</button>
+            <div class="modal-header">
+                <h2 class="modal-title">Sign In</h2>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <input type="email" class="form-control" placeholder="Email or phone number" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" class="form-control" placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px;">Sign In</button>
+            </form>
+            <div class="modal-footer">
+                <a href="#" class="modal-link">Need help?</a>
+                <p>New to Netflix? <a href="#" class="modal-link" id="switchToSignup">Sign up now</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div class="modal" id="signupModal">
+        <div class="modal-content">
+            <button class="close-btn" id="closeSignup">&times;</button>
+            <div class="modal-header">
+                <h2 class="modal-title">Sign Up</h2>
+            </div>
+            <form id="signupForm">
+                <div class="form-group">
+                    <input type="text" class="form-control" id="firstName" placeholder="First Name" required>
+                </div>
+                <div class="form-group">
+                    <input type="text" class="form-control" id="lastName" placeholder="Last Name" required>
+                </div>
+                <div class="form-group">
+                    <input type="email" class="form-control" id="email" placeholder="Email" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" class="form-control" id="password" placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px;">Sign Up</button>
+            </form>
+            <div class="modal-footer">
+                <p>Already have an account? <a href="#" class="modal-link" id="switchToLogin">Sign in</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Media Player -->
+    <div class="media-player" id="mediaPlayer">
+        <button class="close-btn" id="closePlayer">&times;</button>
+        <div class="player-content">
+            <h2 class="player-title" id="playerTitle">Now Playing</h2>
+            <img class="player-gif" id="playerGif" src="" alt="Media Preview">
+            <div class="player-controls">
+                <button class="btn btn-primary" id="playBtn">Play</button>
+                <button class="btn btn-secondary" id="addToListBtn">Add to My List</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2023 Netflix Clone. This is a demo project for educational purposes.</p>
+    </footer>
+
+    <script>
+        // Sample data for content rows
+        const trendingItems = [
+            { id: 1, title: "Stranger Things", image: "https://images.unsplash.com/photo-1518709268805-4e9042af2176?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", gif: "https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif" },
+            { id: 2, title: "The Crown", image: "https://images.unsplash.com/photo-1594909122845-11baa439b7bf?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", gif: "https://media.giphy.com/media/3o7aD2s2fF4kIAnC2s/giphy.gif" },
+            { id: 3, title: "Money Heist", image: "https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", gif: "https://media.giphy.com/media/kEKcOWl8RMLde/giphy.gif" },
+            { id: 4, title: "The Witcher", image: "https://images.unsplash.com/photo-1534447677768-be436bb09401?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", gif: "https://media.giphy.com/media/3o7aD2s2fF4kIAnC2s/giphy.gif" },
+            { id: 5, title: "Dark", image: "https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", gif: "https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif" }
+        ];
+
+        const popularItems = [
+            { id: 6, title: "Breaking Bad", image: "https://images.unsplash.com/photo-1584824486539-53bb4646bdbc?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", gif: "https://media.giphy.com/media/kEKcOWl8RMLde/giphy.gif" },
+            { id: 7, title: "Ozark", image: "https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", gif: "https://media.giphy.com/media/3o7aD2s2fF4kIAnC2s/giphy.gif" },
+            { id: 8, title: "The Queen's Gambit", image: "https://images.unsplash.com/photo-1542204165-65bf26472b9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", gif: "https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif" },
+            { id: 9, title: "Bridgerton", image: "https://images.unsplash.com/photo-1594909122845-11baa439b7bf?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", gif: "https://media.giphy.com/media/kEKcOWl8RMLde/giphy.gif" },
+            { id: 10, title: "Lupin", image: "https://images.unsplash.com/photo-1534447677768-be436bb09401?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", gif: "https://media.giphy.com/media/3o7aD2s2fF4kIAnC2s/giphy.gif" }
+        ];
+
+        const tvItems = [
+            { id: 11, title: "The Office", image: "https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", gif: "https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif" },
+            { id: 12, title: "Friends", image: "https://images.unsplash.com/photo-1518709268805-4e9042af2176?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", gif: "https://media.giphy.com/media/kEKcOWl8RMLde/giphy.gif" },
+            { id: 13, title: "The Big Bang Theory", image: "https://images.unsplash.com/photo-1584824486539-53bb4646bdbc?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", gif: "https://media.giphy.com/media/3o7aD2s2fF4kIAnC2s/giphy.gif" },
+            { id: 14, title: "How I Met Your Mother", image: "https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", gif: "https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif" },
+            { id: 15, title: "Brooklyn Nine-Nine", image: "https://images.unsplash.com/photo-1542204165-65bf26472b9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", gif: "https://media.giphy.com/media/kEKcOWl8RMLde/giphy.gif" }
+        ];
+
+        const kidsItems = [
+            { id: 16, title: "Paw Patrol", image: "https://images.unsplash.com/photo-1594909122845-11baa439b7bf?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", gif: "https://media.giphy.com/media/kEKcOWl8RMLde/giphy.gif" },
+            { id: 17, title: "Peppa Pig", image: "https://images.unsplash.com/photo-1534447677768-be436bb09401?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", gif: "https://media.giphy.com/media/3o7aD2s2fF4kIAnC2s/giphy.gif" },
+            { id: 18, title: "Cocomelon", image: "https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", gif: "https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif" },
+            { id: 19, title: "Bluey", image: "https://images.unsplash.com/photo-1518709268805-4e9042af2176?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", gif: "https://media.giphy.com/media/kEKcOWl8RMLde/giphy.gif" },
+            { id: 20, title: "Mickey Mouse", image: "https://images.unsplash.com/photo-1584824486539-53bb4646bdbc?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60", gif: "https://media.giphy.com/media/3o7aD2s2fF4kIAnC2s/giphy.gif" }
+        ];
+
+        // DOM Elements
+        const header = document.querySelector('.header');
+        const loginBtn = document.getElementById('loginBtn');
+        const signupBtn = document.getElementById('signupBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const loginModal = document.getElementById('loginModal');
+        const signupModal = document.getElementById('signupModal');
+        const closeLogin = document.getElementById('closeLogin');
+        const closeSignup = document.getElementById('closeSignup');
+        const switchToSignup = document.getElementById('switchToSignup');
+        const switchToLogin = document.getElementById('switchToLogin');
+        const loginForm = document.getElementById('loginForm');
+        const signupForm = document.getElementById('signupForm');
+        const mediaPlayer = document.getElementById('mediaPlayer');
+        const closePlayer = document.getElementById('closePlayer');
+        const playerGif = document.getElementById('playerGif');
+        const playerTitle = document.getElementById('playerTitle');
+        const playBtn = document.getElementById('playBtn');
+        const addToListBtn = document.getElementById('addToListBtn');
+        const authButtons = document.getElementById('authButtons');
+        const userProfile = document.getElementById('userProfile');
+        const userName = document.getElementById('userName');
+        const myListLink = document.getElementById('myListLink');
+        const myListRow = document.getElementById('myListRow');
+
+        // State
+        let isLoggedIn = false;
+        let currentUser = null;
+        let myList = [];
+
+        // Populate content rows with enhanced items
+        function populateRow(rowId, items) {
+            const row = document.getElementById(rowId);
+            row.innerHTML = '';
+            
+            items.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'item';
+                itemElement.innerHTML = `
+                    <img src="${item.image}" alt="${item.title}" data-id="${item.id}">
+                    <div class="item-overlay">
+                        <h3 class="item-title">${item.title}</h3>
+                        <div class="item-actions">
+                            <button class="play-btn" data-id="${item.id}">
+                                <i class="fas fa-play"></i>
+                            </button>
+                            <button class="add-to-list-btn" data-id="${item.id}">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                row.appendChild(itemElement);
+                
+                // Add click event to play media
+                itemElement.querySelector('.play-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    playMedia(item);
+                });
+                
+                // Add click event to add to list
+                itemElement.querySelector('.add-to-list-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (!isLoggedIn) {
+                        loginModal.style.display = 'flex';
+                        return;
+                    }
+                    addToMyList(item);
+                });
+            });
+        }
+
+        // Initialize content rows
+        function initializeContent() {
+            populateRow('trendingRow', trendingItems);
+            populateRow('popularRow', popularItems);
+            populateRow('tvRow', tvItems);
+            populateRow('kidsRow', kidsItems);
+            updateMyListDisplay();
+        }
+
+        // Update My List display
+        function updateMyListDisplay() {
+            myListRow.innerHTML = '';
+            
+            if (myList.length === 0) {
+                myListRow.innerHTML = '<p>Your list is empty. Add some titles!</p>';
+                return;
+            }
+            
+            populateRow('myListRow', myList);
+        }
+
+        // Add item to My List
+        function addToMyList(item) {
+            if (!myList.some(listItem => listItem.id === item.id)) {
+                myList.push(item);
+                updateMyListDisplay();
+                alert(`${item.title} added to My List!`);
+            } else {
+                alert(`${item.title} is already in your list!`);
+            }
+        }
+
+        // Play media in player
+        function playMedia(item) {
+            playerGif.src = item.gif;
+            playerTitle.textContent = item.title;
+            mediaPlayer.style.display = 'flex';
+            
+            // Update add to list button state
+            if (myList.some(listItem => listItem.id === item.id)) {
+                addToListBtn.textContent = "Remove from My List";
+                addToListBtn.onclick = () => removeFromMyList(item);
+            } else {
+                addToListBtn.textContent = "Add to My List";
+                addToListBtn.onclick = () => addToMyList(item);
+            }
+        }
+
+        // Remove item from My List
+        function removeFromMyList(item) {
+            myList = myList.filter(listItem => listItem.id !== item.id);
+            updateMyListDisplay();
+            alert(`${item.title} removed from My List!`);
+            mediaPlayer.style.display = 'none';
+        }
+
+        // Update UI based on login state
+        function updateUI() {
+            if (isLoggedIn && currentUser) {
+                authButtons.style.display = 'none';
+                userProfile.style.display = 'flex';
+                userName.textContent = currentUser.firstName;
+                updateMyListDisplay();
+            } else {
+                authButtons.style.display = 'flex';
+                userProfile.style.display = 'none';
+                myList = [];
+                updateMyListDisplay();
+            }
+        }
+
+        // Header scroll effect
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 100) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Modal controls
+        loginBtn.addEventListener('click', () => {
+            loginModal.style.display = 'flex';
+        });
+
+        signupBtn.addEventListener('click', () => {
+            signupModal.style.display = 'flex';
+        });
+
+        closeLogin.addEventListener('click', () => {
+            loginModal.style.display = 'none';
+        });
+
+        closeSignup.addEventListener('click', () => {
+            signupModal.style.display = 'none';
+        });
+
+        switchToSignup.addEventListener('click', (e) => {
+            e.preventDefault();
+            loginModal.style.display = 'none';
+            signupModal.style.display = 'flex';
+        });
+
+        switchToLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            signupModal.style.display = 'none';
+            loginModal.style.display = 'flex';
+        });
+
+        // Close modals when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === loginModal) {
+                loginModal.style.display = 'none';
+            }
+            if (e.target === signupModal) {
+                signupModal.style.display = 'none';
+            }
+            if (e.target === mediaPlayer) {
+                mediaPlayer.style.display = 'none';
+            }
+        });
+
+        // Form submission
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            // In a real app, you would validate credentials
+            isLoggedIn = true;
+            currentUser = { firstName: "User" };
+            loginModal.style.display = 'none';
+            updateUI();
+            alert('Successfully logged in!');
+        });
+
+        signupForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const firstName = document.getElementById('firstName').value;
+            const lastName = document.getElementById('lastName').value;
+            const email = document.getElementById('email').value;
+            
+            // In a real app, you would create a user account
+            isLoggedIn = true;
+            currentUser = { firstName, lastName, email };
+            signupModal.style.display = 'none';
+            updateUI();
+            alert('Account created successfully!');
+        });
+
+        // Logout functionality
+        logoutBtn.addEventListener('click', () => {
+            isLoggedIn = false;
+            currentUser = null;
+            myList = [];
+            updateUI();
+            alert('You have been logged out.');
+        });
+
+        // My List navigation
+        myListLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (!isLoggedIn) {
+                loginModal.style.display = 'flex';
+                return;
+            }
+            document.querySelector('#myListRow').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // Media player functionality
+        closePlayer.addEventListener('click', () => {
+            mediaPlayer.style.display = 'none';
+        });
+
+        playBtn.addEventListener('click', () => {
+            // In a real implementation, this would play the actual video
+            alert(`Now playing: ${playerTitle.textContent}`);
+        });
+
+        // Initialize the app
+        initializeContent();
+        updateUI();
+    </script>
+</body>
+</
